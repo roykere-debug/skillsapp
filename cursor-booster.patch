@@ -1,0 +1,292 @@
+diff --git a/.nvmrc b/.nvmrc
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/.nvmrc
+@@ -0,0 +1,1 @@
++18.20.4
+diff --git a/tsconfig.json b/tsconfig.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/tsconfig.json
+@@ -0,0 +1,18 @@
++{
++  "compilerOptions": {
++    "target": "ES2022",
++    "lib": ["ES2022", "DOM"],
++    "module": "ESNext",
++    "moduleResolution": "Bundler",
++    "jsx": "react-jsx",
++    "strict": true,
++    "noUncheckedIndexedAccess": true,
++    "noImplicitOverride": true,
++    "allowJs": false,
++    "baseUrl": ".",
++    "paths": { "@/*": ["src/*"] },
++    "types": ["react", "react-native", "expo"]
++  },
++  "include": ["src", "app.config.ts"],
++  "exclude": ["node_modules", "dist", "build"]
++}
+diff --git a/.eslintrc.cjs b/.eslintrc.cjs
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/.eslintrc.cjs
+@@ -0,0 +1,16 @@
++module.exports = {
++  root: true,
++  extends: [
++    "@react-native-community",
++    "plugin:@typescript-eslint/recommended",
++  ],
++  parser: "@typescript-eslint/parser",
++  plugins: ["@typescript-eslint", "react-refresh"],
++  rules: {
++    "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
++    "@typescript-eslint/consistent-type-imports": "warn",
++    "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
++    "no-console": ["warn", { allow: ["warn", "error"] }],
++  },
++  ignorePatterns: ["dist", "build"],
++};
+diff --git a/.prettierrc.json b/.prettierrc.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/.prettierrc.json
+@@ -0,0 +1,1 @@
++{ "singleQuote": true, "semi": true, "printWidth": 100, "trailingComma": "all" }
+diff --git a/app.config.ts b/app.config.ts
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/app.config.ts
+@@ -0,0 +1,17 @@
++// Expo app config — safe defaults. Enable OTA later for production.
++export default {
++  expo: {
++    name: "YourApp",
++    slug: "your-app",
++    scheme: "yourapp",
++    updates: {
++      enabled: false, // set true + configure EAS Update when ready
++      checkAutomatically: "ON_LOAD",
++      fallbackToCacheTimeout: 0,
++    },
++    experiments: { typedRoutes: true },
++    ios: { supportsTablet: true },
++    android: { softwareKeyboardLayoutMode: "pan" },
++    plugins: ["expo-router", "expo-localization", "expo-font"],
++  },
++};
+diff --git a/ADD_THESE_SCRIPTS.txt b/ADD_THESE_SCRIPTS.txt
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/ADD_THESE_SCRIPTS.txt
+@@ -0,0 +1,10 @@
++Add the following scripts to your existing package.json under the "scripts" key:
++
++{
++  "setup": "npm ci && npm run pods",
++  "dev": "expo start -c",
++  "clean": "rimraf node_modules .expo .turbo android/build android/.gradle ios/Pods ios/Podfile.lock && watchman watch-del-all || true",
++  "pods": "npx pod-install",
++  "typecheck": "tsc --noEmit",
++  "lint": "eslint . --ext .ts,.tsx"
++}
+diff --git a/README_CURSOR_BOOSTER.md b/README_CURSOR_BOOSTER.md
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/README_CURSOR_BOOSTER.md
+@@ -0,0 +1,17 @@
++# Cursor RN Booster — How to apply
++
++1) Make sure you're in a Git repo and on a new branch:
++   git checkout -b chore/cursor-booster
++
++2) Apply the patch:
++   git apply cursor-booster.patch
++
++3) Install deps and run:
++   npm i
++   npm run setup
++   npm run dev    # or: npx expo start -c
++
++4) Merge the scripts from ADD_THESE_SCRIPTS.txt into your package.json ("scripts" section).
++
++If you do NOT use expo-router:
++- Wrap your App.tsx with <Providers> and <ErrorBoundary> manually, and omit src/app/_layout.tsx.
+diff --git a/src/app/providers.tsx b/src/app/providers.tsx
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/app/providers.tsx
+@@ -0,0 +1,17 @@
++import React from 'react';
++import { SafeAreaProvider } from 'react-native-safe-area-context';
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
++
++const queryClient = new QueryClient({
++  defaultOptions: {
++    queries: { retry: 1, staleTime: 60_000, refetchOnWindowFocus: false },
++  },
++});
++
++export default function Providers({ children }: { children: React.ReactNode }) {
++  return (
++    <SafeAreaProvider>
++      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
++    </SafeAreaProvider>
++  );
++}
+diff --git a/src/app/_layout.tsx b/src/app/_layout.tsx
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/app/_layout.tsx
+@@ -0,0 +1,13 @@
++import { Stack } from 'expo-router';
++import Providers from '@/app/providers';
++import ErrorBoundary from '@/shared/ErrorBoundary';
++
++export default function RootLayout() {
++  return (
++    <Providers>
++      <ErrorBoundary>
++        <Stack screenOptions={{ headerShown: false }} />
++      </ErrorBoundary>
++    </Providers>
++  );
++}
+diff --git a/src/shared/ErrorBoundary.tsx b/src/shared/ErrorBoundary.tsx
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/shared/ErrorBoundary.tsx
+@@ -0,0 +1,28 @@
++import React from 'react';
++import { View, Text } from 'react-native';
++
++type State = { hasError: boolean; message?: string };
++
++export default class ErrorBoundary extends React.Component<React.PropsWithChildren, State> {
++  state: State = { hasError: false };
++
++  static getDerivedStateFromError(err: unknown) {
++    return { hasError: true, message: err instanceof Error ? err.message : String(err) };
++  }
++
++  componentDidCatch(error: unknown) {
++    console.error('[ErrorBoundary]', error);
++  }
++
++  render() {
++    if (this.state.hasError) {
++      return (
++        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
++          <Text style={{ fontSize: 18, fontWeight: '600' }}>Something went wrong</Text>
++          <Text style={{ marginTop: 8, opacity: 0.7 }}>{this.state.message}</Text>
++        </View>
++      );
++    }
++    return this.props.children;
++  }
++}
+diff --git a/src/api/client.ts b/src/api/client.ts
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/api/client.ts
+@@ -0,0 +1,10 @@
++export const API_URL = process.env.EXPO_PUBLIC_API ?? 'https://example.com';
++
++export async function api<T>(path: string, init?: RequestInit): Promise<T> {
++  const res = await fetch(`${API_URL}${path}`, {
++    ...init,
++    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
++  });
++  if (!res.ok) throw new Error(`HTTP ${res.status}`);
++  return res.json() as Promise<T>;
++}
+diff --git a/src/api/hooks.ts b/src/api/hooks.ts
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/api/hooks.ts
+@@ -0,0 +1,20 @@
++import { useQuery, useMutation } from '@tanstack/react-query';
++import { z } from 'zod';
++import { api } from './client';
++
++const Course = z.object({ id: z.string(), title: z.string(), lessons: z.number() });
++const Courses = z.array(Course);
++
++export function useCourses() {
++  return useQuery({
++    queryKey: ['courses'],
++    queryFn: async () => Courses.parse(await api('/courses')),
++  });
++}
++
++export function useCreateCourse() {
++  return useMutation({
++    mutationFn: async (payload: unknown) =>
++      Course.parse(await api('/courses', { method: 'POST', body: JSON.stringify(payload) })),
++  });
++}
+diff --git a/src/store/useAuth.ts b/src/store/useAuth.ts
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/store/useAuth.ts
+@@ -0,0 +1,15 @@
++import { create } from 'zustand';
++
++type AuthState = {
++  token?: string;
++  isLoading: boolean;
++  setToken: (t?: string) => void;
++  signOut: () => void;
++};
++
++export const useAuth = create<AuthState>((set) => ({
++  token: undefined,
++  isLoading: false,
++  setToken: (t) => set({ token: t }),
++  signOut: () => set({ token: undefined }),
++}));
+diff --git a/src/shared/hooks/useDebouncedValue.ts b/src/shared/hooks/useDebouncedValue.ts
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/shared/hooks/useDebouncedValue.ts
+@@ -0,0 +1,10 @@
++import { useEffect, useState } from 'react';
++
++export function useDebouncedValue<T>(value: T, delay = 300) {
++  const [v, setV] = useState(value);
++  useEffect(() => {
++    const t = setTimeout(() => setV(value), delay);
++    return () => clearTimeout(t);
++  }, [value, delay]);
++  return v;
++}
+diff --git a/src/shared/hooks/useAppFontLoaded.ts b/src/shared/hooks/useAppFontLoaded.ts
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/shared/hooks/useAppFontLoaded.ts
+@@ -0,0 +1,9 @@
++import { useFonts } from 'expo-font';
++
++export function useAppFontLoaded() {
++  const [loaded] = useFonts({
++    Inter: require('../../assets/fonts/Inter-Regular.ttf'),
++    'Inter-SemiBold': require('../../assets/fonts/Inter-SemiBold.ttf'),
++  });
++  return loaded;
++}
